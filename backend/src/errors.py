@@ -2,7 +2,15 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 from redis.exceptions import RedisError
 from psycopg import OperationalError
-from psycopg_pool import PoolTimeout
+
+try:  # The full container image installs psycopg[pool]; lightweight test
+    # runtimes may only have the psycopg driver.  The fallback keeps the app
+    # importable for the in-process signing workflow tests.
+    from psycopg_pool import PoolTimeout
+except ImportError:  # pragma: no cover - depends on the runtime environment
+
+    class PoolTimeout(Exception):
+        """Fallback for psycopg_pool.PoolTimeout when the pool extra is absent."""
 
 
 class Problem(Exception):

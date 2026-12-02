@@ -30,6 +30,30 @@ def workflow():
         "observation": contract.Observation.model_json_schema(),
         "parameters": contract.Parameters.model_json_schema(),
         "handoff_rule": decision.RULE,
+        "signing": {
+            "resource": "/api/valve-ledgers",
+            "rules": (
+                "Hold-out calibration maps screening scores to probabilities; their sum "
+                "estimates the leaky branch count. Valve zones are issued in batches with "
+                "frozen probabilities. Late spot-check estimates are posted to the ledger "
+                "and rebalance unsigned lines only so the whole-batch sum matches; the "
+                "vector stays isotone in score with equal scores equal. An unreachable "
+                "target halts issuance until a corrected estimate recomputes. Concurrent "
+                "post/issue operations are ordered by effective sequence and old batches "
+                "remain readable."
+            ),
+            "endpoints": [
+                "POST /api/valve-ledgers",
+                "GET /api/valve-ledgers",
+                "GET /api/valve-ledgers/{ledger_id}",
+                "POST /api/valve-ledgers/{ledger_id}/estimates",
+                "POST /api/valve-ledgers/{ledger_id}/issues",
+                "POST /api/valve-ledgers/{ledger_id}/recompute",
+                "GET /api/valve-ledgers/{ledger_id}/issues",
+                "GET /api/valve-ledgers/{ledger_id}/issues/{batch_id}",
+                "GET /api/valve-ledgers/{ledger_id}/events",
+            ],
+        },
     }
 
 

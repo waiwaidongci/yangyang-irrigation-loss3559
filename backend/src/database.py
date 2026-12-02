@@ -2,7 +2,29 @@
 from pathlib import Path
 
 from psycopg.rows import dict_row
-from psycopg_pool import ConnectionPool
+
+try:  # Full deployment runtime installs psycopg[binary,pool].
+    from psycopg_pool import ConnectionPool
+except ImportError:  # pragma: no cover - lightweight standalone test runtime
+
+    class ConnectionPool:  # type: ignore[no-redef]
+        """Minimal import-time stub so domain/HTTP modules load without the pool."""
+
+        def __init__(self, *args, **kwargs):
+            self.args = args
+            self.kwargs = kwargs
+
+        def open(self, wait: bool = False) -> None:
+            return None
+
+        def close(self) -> None:
+            return None
+
+        def connection(self):
+            raise RuntimeError(
+                "PostgreSQL pool is unavailable: install psycopg[pool] or run the "
+                "signing workflow through the in-process service."
+            )
 
 from src.config import settings
 
